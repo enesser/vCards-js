@@ -11,14 +11,16 @@
 	],
 	"dependencies": {},
 	"devDependencies": {
-		"mocha": "~11.7.6"
+		"mocha": "~11.7.6",
+		"typescript": "~5.9.3"
 	},
 	"overrides": {
 		"serialize-javascript": "^7.0.6",
 		"diff": "^9.0.0"
 	},
 	"scripts": {
-		"test": "mocha ./test/tests && node ./test/rfc-check.js"
+		"test": "npm run test:types && mocha ./test/tests && node ./test/rfc-check.js",
+		"test:types": "tsc --strict --noEmit --module nodenext test/types.cts"
 	},
 	"browser": {
 		"fs": false,

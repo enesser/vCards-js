@@ -171,9 +171,36 @@ describe("vCard", function()
 			}
 		});
 
+		it("should escape semicolons in v3 text values and preserve URI and component separators", function()
+		{
+			const card = vCard();
+			card.firstName = "John;Jr.";
+			card.lastName = "Doe";
+			card.nickname = "Jack; JD";
+			card.title = "CTO; interim";
+			card.role = "Lead; Acting";
+			card.note = "first; second; third";
+			card.uid = "user;1";
+			card.email = '"a;b"@example.org';
+			card.homeAddress.label = "House; Flat";
+			card.url = "https://example.org/a;b";
+
+			const lines = splitVcardStringIntoOrderedContentLines(card.getFormattedString());
+			assert.strictEqual(getValueByFieldName("FN", lines), "John\\;Jr. Doe");
+			assert.strictEqual(getValueByFieldName("N", lines), "Doe;John\\;Jr.;;;");
+			assert.strictEqual(getValueByFieldName("NICKNAME", lines), "Jack\\; JD");
+			assert.strictEqual(getValueByFieldName("TITLE", lines), "CTO\\; interim");
+			assert.strictEqual(getValueByFieldName("ROLE", lines), "Lead\\; Acting");
+			assert.strictEqual(getValueByFieldName("NOTE", lines), "first\\; second\\; third");
+			assert.strictEqual(getValueByFieldName("UID", lines), "user\\;1");
+			assert.strictEqual(getValueByFieldName("EMAIL", lines), '"a\\;b"@example.org');
+			assert.strictEqual(getValueByFieldName("LABEL", lines), "House\\; Flat");
+			assert.ok(lines.includes("URL:https://example.org/a;b"));
+		});
+
 		it("should escape properly", function(done)
 		{
-			const allowedRegEx = /^(?:[^\\,\n]+|\\[n,\\])*$/;
+			const allowedRegEx = /^(?:[^\\,\n]+|\\[n,;\\])*$/;
 			// not sure how to do compound check via single regex
 			const compoundAllowedRegEx = /^(?:[^,\n]+|\\[n,])*$/;
 			const endingBackslashesRegEx = /\\+$/;
